@@ -23,7 +23,7 @@ jobs:
       - name: Exercise backend features
         run: |
           docker cp backend/tests twin:/srv/backend/tests
-          docker exec twin pip install pytest httpx
+          docker exec twin pip install pytest 'httpx>=0.27,<0.29'
           docker exec -w /srv/backend twin python -m pytest -q tests
       - uses: actions/setup-node@v4
         with:
