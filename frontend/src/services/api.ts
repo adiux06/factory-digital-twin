@@ -11,8 +11,8 @@ export const api = {
     return res.json();
   },
 
-  async createSimulation(policy = 'NEAREST_ROBOT', numRobots = 3, scenarioId = 'default_factory') {
-    const res = await fetch(`${API_BASE}/simulations`, {
+  async createSimulation(policy = 'NEAREST_ROBOT', numRobots = 3, scenarioId = 'default_factory', visitor = false) {
+    const res = await fetch(`${API_BASE}/simulations${visitor ? '?visitor=true' : ''}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

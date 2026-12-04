@@ -1,3 +1,5 @@
+import asyncio
+import time
 import uuid
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Depends
@@ -44,12 +46,23 @@ def get_scenarios():
 
 
 @router.post("")
-def create_simulation(req: CreateSimulationRequest):
+async def create_simulation(req: CreateSimulationRequest, visitor: bool = False):
     sim = simulation_manager.create_simulation(
         scheduling_policy=req.scheduling_policy,
         num_robots=req.num_robots,
         scenario_id=req.scenario_id or "default_factory",
     )
+    if visitor:
+        sim.last_visit = time.monotonic()
+
+        def expire_if_idle():
+            if sim.subscribers or time.monotonic() - sim.last_visit < 300:
+                asyncio.get_running_loop().call_later(300, expire_if_idle)
+                return
+            simulation_manager.pause_simulation(sim.id)
+            simulation_manager.simulations.pop(sim.id, None)
+
+        asyncio.get_running_loop().call_later(300, expire_if_idle)
     return {
         "simulation_id": sim.id,
         "scheduling_policy": req.scheduling_policy.value,
@@ -63,10 +76,11 @@ def get_simulation_state(sim_id: str):
     sim = None
     if sim_id and sim_id != "default":
         sim = simulation_manager.get_simulation(sim_id)
-    if not sim and simulation_manager.simulations:
+    if sim_id == "default" and simulation_manager.simulations:
         sim = next(iter(simulation_manager.simulations.values()))
     if not sim:
         raise HTTPException(status_code=404, detail=f"Simulation {sim_id} not found")
+    sim.last_visit = time.monotonic()
     return sim.engine.get_state()
 
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSimulationSocket } from './hooks/useSimulationSocket';
 import { api } from './services/api';
 import { FactoryMapCanvas } from './features/simulation/FactoryMapCanvas';
@@ -33,58 +33,54 @@ export default function App() {
   // Connect WebSocket & State hook
   const { state, isConnected, eventFeed, sendCommand } = useSimulationSocket(simulationId);
 
+  const pending = useRef<Promise<void> | null>(null);
+
   // Initialize simulation on load
   useEffect(() => {
     initSimulation();
   }, []);
 
-  const initSimulation = async () => {
-    try {
-      const health = await api.getHealth();
-      if (health.default_simulation_id) {
-        setSimulationId(health.default_simulation_id);
-      } else {
-        const newSim = await api.createSimulation('NEAREST_ROBOT', 3);
-        setSimulationId(newSim.simulation_id);
-      }
-    } catch {
-      try {
-        const newSim = await api.createSimulation('NEAREST_ROBOT', 3);
-        setSimulationId(newSim.simulation_id);
-      } catch (err) {
-        console.error('Failed to create simulation', err);
-      }
+  const initSimulation = () => {
+    if (!pending.current) {
+      pending.current = api.createSimulation('NEAREST_ROBOT', 3, 'default_factory', true)
+        .then(({ simulation_id }) => {
+          if (!simulation_id) throw new Error('Simulation could not be created');
+          setSimulationId(simulation_id);
+        })
+        .catch(err => console.error('Failed to create simulation', err))
+        .finally(() => { pending.current = null; });
     }
+    return pending.current;
   };
 
   const handleStart = async () => {
     if (!simulationId) return;
-    sendCommand('start');
+    if (sendCommand('start')) return;
     await api.startSimulation(simulationId);
   };
 
   const handlePause = async () => {
     if (!simulationId) return;
-    sendCommand('pause');
+    if (sendCommand('pause')) return;
     await api.pauseSimulation(simulationId);
   };
 
   const handleStep = async () => {
     if (!simulationId) return;
-    sendCommand('step');
+    if (sendCommand('step')) return;
     await api.stepSimulation(simulationId);
   };
 
   const handleReset = async () => {
     if (!simulationId) return;
-    sendCommand('reset');
+    if (sendCommand('reset')) return;
     await api.resetSimulation(simulationId);
   };
 
   const handleSpeedChange = async (speed: number) => {
     setSpeedMultiplier(speed);
     if (!simulationId) return;
-    sendCommand('speed', speed);
+    if (sendCommand('speed', speed)) return;
     await api.setSpeed(simulationId, speed);
   };
 
