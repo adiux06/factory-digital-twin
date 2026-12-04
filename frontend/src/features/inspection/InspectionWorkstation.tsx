@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { InspectionResult, EvaluationMetrics, SamplePart } from '../../types';
 import { api } from '../../services/api';
 import { Microscope, Upload, CheckCircle2, AlertOctagon, HelpCircle, Cpu, RefreshCw } from 'lucide-react';
@@ -14,11 +14,15 @@ export const InspectionWorkstation: React.FC = () => {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'station' | 'evaluation' | 'history'>('station');
 
+  const requestId = useRef(0);
+
   useEffect(() => {
     loadInitialData();
+    return () => { requestId.current++; };
   }, []);
 
   const loadInitialData = async () => {
+    const initialRequest = requestId.current;
     try {
       const [sampleData, metricsData, historyData] = await Promise.all([
         api.getInspectionSamples(),
@@ -29,11 +33,11 @@ export const InspectionWorkstation: React.FC = () => {
       setEvaluationMetrics(metricsData);
       setRecentHistory(historyData.items || []);
 
-      if (sampleData.length > 0) {
+      if (initialRequest === requestId.current && sampleData.length > 0) {
         const initialSample = sampleData.find((s: any) => s.id === 'DEF-CRACK-01') || sampleData[0];
         setSelectedSampleId(initialSample.id);
         const res = await api.analyzeInspection(initialSample.id);
-        setInspectionResult(res);
+        if (initialRequest === requestId.current) setInspectionResult(res);
       }
     } catch (err) {
       console.error('Failed to load initial inspection data', err);
@@ -58,11 +62,14 @@ export const InspectionWorkstation: React.FC = () => {
   };
 
   const runAnalysis = async (sampleId?: string, file?: File) => {
+    const currentRequest = ++requestId.current;
+    setInspectionResult(null);
     setIsAnalyzing(true);
     try {
-      const targetSample = sampleId || (uploadedFile ? undefined : selectedSampleId);
-      const targetFile = file || uploadedFile || undefined;
+      const targetFile = sampleId ? undefined : file ?? uploadedFile ?? undefined;
+      const targetSample = targetFile ? undefined : sampleId ?? selectedSampleId;
       const result = await api.analyzeInspection(targetSample, targetFile);
+      if (currentRequest !== requestId.current) return;
       setInspectionResult(result);
 
       const [historyData, metricsData] = await Promise.all([
@@ -74,7 +81,7 @@ export const InspectionWorkstation: React.FC = () => {
     } catch (err) {
       console.error('Inspection analysis failed', err);
     } finally {
-      setIsAnalyzing(false);
+      if (currentRequest === requestId.current) setIsAnalyzing(false);
     }
   };
 
@@ -251,6 +258,20 @@ export const InspectionWorkstation: React.FC = () => {
                   </div>
                 </div>
 
+                <section aria-label="Decision explanation" className="space-y-1 text-sm text-slate-200">
+                  <h3 className="font-semibold">Why this result?</h3>
+                  <p>
+                    {inspectionResult.prediction === 'ACCEPTABLE'
+                      ? 'The part passed because no region differed enough from the reference flange to count as a defect.'
+                      : inspectionResult.prediction === 'SUSPECTED DEFECT'
+                        ? 'The part failed because the marked regions produced a score at or above the defect cutoff.'
+                        : 'The marked regions produced a score below the defect cutoff. The result needs review.'}
+                  </p>
+                  {inspectionResult.defect_count > 0 && (
+                    <p className="text-xs text-slate-400">Red boxes on the inspected image mark the suspected regions.</p>
+                  )}
+                </section>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-slate-850/60 p-3 rounded-lg border border-slate-800">
                     <div className="flex justify-between text-xs mb-1">
@@ -262,14 +283,14 @@ export const InspectionWorkstation: React.FC = () => {
                     <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
                       <div
                         className={`h-full transition-all duration-500 ${
-                          inspectionResult.anomaly_score > 0.35 ? 'bg-rose-500' : 'bg-emerald-500'
+                          inspectionResult.prediction === 'SUSPECTED DEFECT' ? 'bg-rose-500' : inspectionResult.prediction === 'INCONCLUSIVE' ? 'bg-amber-500' : 'bg-emerald-500'
                         }`}
                         style={{ width: `${Math.min(100, inspectionResult.anomaly_score * 100)}%` }}
                       ></div>
                     </div>
                     <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
                       <span>0.0 (Nominal)</span>
-                      <span>Threshold: 0.35</span>
+                      <span>Defect cutoff: {inspectionResult.anomaly_threshold}</span>
                       <span>1.0 (Critical)</span>
                     </div>
                   </div>
@@ -353,7 +374,7 @@ export const InspectionWorkstation: React.FC = () => {
               </div>
             ) : (
               <div className="p-12 text-center text-slate-500 text-xs bg-slate-900/40 rounded-lg border border-slate-800">
-                Select a specimen or upload an image and click "Execute Optical Inspection".
+                {isAnalyzing ? 'Inspecting the selected image…' : 'Select a specimen or upload an image to inspect it.'}
               </div>
             )}
           </div>

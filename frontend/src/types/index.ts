@@ -113,6 +113,7 @@ export interface InspectionResult {
   prediction: 'ACCEPTABLE' | 'SUSPECTED DEFECT' | 'INCONCLUSIVE';
   confidence: number;
   anomaly_score: number;
+  anomaly_threshold: number;
   inference_time_ms: number;
   defect_type: string | null;
   defect_count: number;
