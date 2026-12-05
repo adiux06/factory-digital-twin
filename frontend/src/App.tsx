@@ -33,6 +33,41 @@ export default function App() {
   // Connect WebSocket & State hook
   const { state, isConnected, eventFeed, sendCommand } = useSimulationSocket(simulationId);
 
+  const [demoId, setDemoId] = useState<string | null>(null);
+  const [launchingDemo, setLaunchingDemo] = useState(false);
+  const [demoError, setDemoError] = useState('');
+  const demo = demoId ? state?.tasks[demoId] : undefined;
+  const demoRobot = demo?.assigned_robot_id;
+  const demoFinished = demo && ['COMPLETED', 'FAILED', 'CANCELLED'].includes(demo.status);
+
+  useEffect(() => {
+    if (demoRobot) setSelectedRobotId(demoRobot);
+  }, [demoRobot, demoId]);
+
+  const runDemo = async () => {
+    if (!simulationId || !state || launchingDemo) return;
+    setLaunchingDemo(true);
+    setDemoError('');
+    let taskCreated = false;
+    try {
+      const pickup = state.grid.pickup_stations.PICKUP_A;
+      const bay = state.grid.delivery_stations.BAY_OUT_1;
+      const result = await api.createTask(simulationId, {
+        pickup_x: pickup.x, pickup_y: pickup.y, dest_x: bay.x, dest_y: bay.y,
+        priority: 'HIGH', requires_inspection: false, item_type: 'Guided delivery',
+      });
+      if (!result.task_id) throw new Error('Task creation failed');
+      taskCreated = true;
+      setDemoId(result.task_id);
+      const run = await api.startSimulation(simulationId);
+      if (!['started', 'already_running'].includes(run.status)) throw new Error('Start failed');
+    } catch {
+      setDemoError(taskCreated ? 'Delivery queued. Use Start to run the simulation.' : 'Could not queue the delivery. Please retry.');
+    } finally {
+      setLaunchingDemo(false);
+    }
+  };
+
   const pending = useRef<Promise<void> | null>(null);
 
   // Initialize simulation on load
@@ -73,6 +108,8 @@ export default function App() {
 
   const handleReset = async () => {
     if (!simulationId) return;
+    setDemoId(null);
+    setDemoError('');
     if (sendCommand('reset')) return;
     await api.resetSimulation(simulationId);
   };
@@ -334,6 +371,29 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            <section aria-label="Guided robot delivery" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-900 bg-slate-900 p-4">
+              <div>
+                <h2 className="text-sm font-semibold">Guided delivery</h2>
+                <p className="text-xs text-slate-400">Follow one shipment from Pickup A to Outbound Bay 1.</p>
+                {demoId && (
+                  <p aria-live="polite" className="mt-2 text-sm text-cyan-300">
+                    {demoRobot && <strong>{demoRobot} · </strong>}
+                    {demo ? ({
+                      PENDING: 'Waiting for a robot', ASSIGNED: 'Heading to Pickup A',
+                      PICKING_UP: 'Picking up the shipment', DELIVERING: 'Delivering to Outbound Bay 1',
+                      INSPECTION_PENDING: 'Waiting for inspection', COMPLETED: 'Delivery complete',
+                      FAILED: demo.failure_reason || 'Delivery failed', CANCELLED: 'Delivery cancelled',
+                    })[demo.status] : 'Waiting for dispatch'}
+                  </p>
+                )}
+                {demoError && <p role="alert" className="mt-1 text-xs text-amber-300">{demoError}</p>}
+              </div>
+              <button onClick={runDemo} disabled={launchingDemo || Boolean(demoId && !demoFinished)}
+                className="rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-600 disabled:bg-slate-700">
+                {launchingDemo ? 'Starting…' : demoFinished ? 'Run again' : demoId ? 'Demo in progress' : 'Run a demo'}
+              </button>
+            </section>
 
             <FactoryMapCanvas
               grid={state.grid}
