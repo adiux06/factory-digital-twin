@@ -23,7 +23,7 @@ LEGAL_TRANSITIONS: dict[RobotState, Set[RobotState]] = {
     RobotState.MOVING: {RobotState.MOVING, RobotState.WAITING, RobotState.INSPECTING, RobotState.COMPLETED, RobotState.IDLE, RobotState.FAULTED},
     RobotState.WAITING: {RobotState.MOVING, RobotState.WAITING, RobotState.FAULTED, RobotState.IDLE},
     RobotState.INSPECTING: {RobotState.MOVING, RobotState.COMPLETED, RobotState.IDLE, RobotState.FAULTED},
-    RobotState.COMPLETED: {RobotState.IDLE, RobotState.ASSIGNED, RobotState.MOVING, RobotState.FAULTED},
+    RobotState.COMPLETED: {RobotState.INSPECTING, RobotState.IDLE, RobotState.ASSIGNED, RobotState.MOVING, RobotState.FAULTED},
     RobotState.FAULTED: {RobotState.IDLE, RobotState.WAITING},
 }
 

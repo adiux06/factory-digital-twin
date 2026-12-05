@@ -277,6 +277,16 @@ class SimulationEngine:
         # Automatically assign pending tasks using the active policy
         self.scheduler.assign_tasks(self)
 
+        # A robot that yielded must submit a movement intent on the next tick.
+        for robot in self.robots.values():
+            if robot.status == RobotState.WAITING and robot.destination:
+                if self.coordinator.should_replan(robot.id):
+                    self.attempt_replanning(robot.id)
+                elif robot.path_index + 1 < len(robot.planned_path):
+                    robot.set_state(RobotState.MOVING)
+                else:
+                    self.attempt_replanning(robot.id)
+
         # Coordinate movements using centralized coordinator
         coordination_results = self.coordinator.coordinate_step(self.grid, self.robots)
 
