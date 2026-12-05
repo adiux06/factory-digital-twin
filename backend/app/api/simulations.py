@@ -85,7 +85,7 @@ def get_simulation_state(sim_id: str):
 
 
 @router.post("/{sim_id}/start")
-def start_simulation(sim_id: str):
+async def start_simulation(sim_id: str):
     sim = simulation_manager.get_simulation(sim_id)
     if not sim:
         raise HTTPException(status_code=404, detail="Simulation not found")
@@ -94,7 +94,7 @@ def start_simulation(sim_id: str):
 
 
 @router.post("/{sim_id}/pause")
-def pause_simulation(sim_id: str):
+async def pause_simulation(sim_id: str):
     sim = simulation_manager.get_simulation(sim_id)
     if not sim:
         raise HTTPException(status_code=404, detail="Simulation not found")
