@@ -337,4 +337,3 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
     </div>
   );
 };
-

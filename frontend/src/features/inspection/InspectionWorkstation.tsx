@@ -495,4 +495,3 @@ export const InspectionWorkstation: React.FC = () => {
     </div>
   );
 };
-

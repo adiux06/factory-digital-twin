@@ -87,4 +87,3 @@ export const EventFeed: React.FC<EventFeedProps> = ({ events }) => {
     </div>
   );
 };
-

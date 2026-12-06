@@ -249,4 +249,3 @@ export const TaskManagementPanel: React.FC<TaskPanelProps> = ({ tasks, onCreateT
     </div>
   );
 };
-

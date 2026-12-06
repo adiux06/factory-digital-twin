@@ -140,4 +140,3 @@ export const RobotStatusCards: React.FC<RobotStatusProps> = ({
     </div>
   );
 };
-
