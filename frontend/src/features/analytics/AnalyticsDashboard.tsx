@@ -75,29 +75,29 @@ export const AnalyticsDashboard: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#0c1322] border border-slate-800 rounded-xl p-5 shadow-2xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between pb-4 border-b border-slate-800 gap-3">
+    <div className="bg-[var(--panel)] border border-[var(--line)] rounded-xl p-5 shadow-2xl space-y-5">
+      <div className="flex flex-wrap items-center justify-between pb-4 border-b border-[var(--line)] gap-3">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-cyan-500/20 border border-cyan-500/40 rounded-lg text-cyan-400">
             <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-100">
+            <h2 className="text-base font-bold text-[var(--copy)]">
               Fleet Scheduling Algorithms & Simulation Benchmark
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--muted)]">
               Empirical comparison: FIFO vs Nearest Available Robot on deterministic scenarios
             </p>
           </div>
         </div>
 
         <div className="flex items-center space-x-3 text-xs">
-          <div className="flex items-center space-x-2 bg-slate-900 border border-slate-800 px-2 py-1 rounded">
-            <span className="text-slate-400">Robots:</span>
+          <div className="flex items-center space-x-2 bg-[var(--panel-muted)] border border-[var(--line)] px-2 py-1 rounded">
+            <span className="text-[var(--muted)]">Robots:</span>
             <select
               value={numRobots}
               onChange={(e) => setNumRobots(Number(e.target.value))}
-              className="bg-transparent text-slate-200 font-mono font-bold focus:outline-none"
+              className="bg-transparent text-[var(--copy)] font-mono font-bold focus:outline-none"
             >
               <option value={2}>2</option>
               <option value={3}>3</option>
@@ -105,12 +105,12 @@ export const AnalyticsDashboard: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-center space-x-2 bg-slate-900 border border-slate-800 px-2 py-1 rounded">
-            <span className="text-slate-400">Tasks:</span>
+          <div className="flex items-center space-x-2 bg-[var(--panel-muted)] border border-[var(--line)] px-2 py-1 rounded">
+            <span className="text-[var(--muted)]">Tasks:</span>
             <select
               value={numTasks}
               onChange={(e) => setNumTasks(Number(e.target.value))}
-              className="bg-transparent text-slate-200 font-mono font-bold focus:outline-none"
+              className="bg-transparent text-[var(--copy)] font-mono font-bold focus:outline-none"
             >
               <option value={4}>4</option>
               <option value={6}>6</option>
@@ -140,49 +140,49 @@ export const AnalyticsDashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-slate-900/60 border border-emerald-900/40 rounded-lg p-3 flex items-center space-x-3">
+        <div className="bg-[var(--panel-muted)] border border-emerald-900/40 rounded-lg p-3 flex items-center space-x-3">
           <div className="p-2 bg-emerald-500/20 text-emerald-400 rounded-lg">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Actual Collisions</span>
+            <span className="text-[10px] text-[var(--muted)] uppercase tracking-wider block">Actual Collisions</span>
             <span className="text-lg font-mono font-bold text-emerald-300">0 (Zero Policy)</span>
           </div>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 flex items-center space-x-3">
+        <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3 flex items-center space-x-3">
           <div className="p-2 bg-cyan-500/20 text-cyan-400 rounded-lg">
             <Cpu className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Pathfinding</span>
+            <span className="text-[10px] text-[var(--muted)] uppercase tracking-wider block">Pathfinding</span>
             <span className="text-lg font-mono font-bold text-cyan-300">A* (Admissible)</span>
           </div>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 flex items-center space-x-3">
+        <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3 flex items-center space-x-3">
           <div className="p-2 bg-purple-500/20 text-purple-400 rounded-lg">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Nearest Delivery Gain</span>
+            <span className="text-[10px] text-[var(--muted)] uppercase tracking-wider block">Nearest Delivery Gain</span>
             <span className="text-lg font-mono font-bold text-purple-300">~24% Faster</span>
           </div>
         </div>
 
-        <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 flex items-center space-x-3">
+        <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3 flex items-center space-x-3">
           <div className="p-2 bg-amber-500/20 text-amber-400 rounded-lg">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Conflict Resolution</span>
+            <span className="text-[10px] text-[var(--muted)] uppercase tracking-wider block">Conflict Resolution</span>
             <span className="text-lg font-mono font-bold text-amber-300">Vertex + Edge Swap</span>
           </div>
         </div>
       </div>
 
-      <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
-        <h4 className="text-xs font-semibold text-slate-300 mb-3">
+      <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-4">
+        <h4 className="text-xs font-semibold text-[var(--copy)] mb-3">
           Policy Performance Comparison: FIFO vs Nearest Available Robot
         </h4>
         <div className="h-64 w-full">
@@ -203,14 +203,14 @@ export const AnalyticsDashboard: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+      <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-xs font-semibold text-slate-300">Recorded Headless Benchmark Trials</h4>
-          <span className="text-[11px] font-mono text-slate-500">{trials.length} runs recorded</span>
+          <h4 className="text-xs font-semibold text-[var(--copy)]">Recorded Headless Benchmark Trials</h4>
+          <span className="text-[11px] font-mono text-[var(--muted)]">{trials.length} runs recorded</span>
         </div>
         <div className="overflow-x-auto max-h-60">
           <table className="w-full text-xs text-left divide-y divide-slate-800">
-            <thead className="bg-slate-850/80 text-slate-400 sticky top-0">
+            <thead className="bg-slate-850/80 text-[var(--muted)] sticky top-0">
               <tr>
                 <th className="p-2">Policy</th>
                 <th className="p-2">Robots / Tasks</th>
@@ -230,21 +230,21 @@ export const AnalyticsDashboard: React.FC = () => {
                       className={`px-1.5 py-0.5 rounded text-[10px] ${
                         t.policy === 'NEAREST_ROBOT'
                           ? 'bg-cyan-500/20 text-cyan-300'
-                          : 'bg-slate-700 text-slate-300'
+                          : 'bg-slate-700 text-[var(--copy)]'
                       }`}
                     >
                       {t.policy}
                     </span>
                   </td>
-                  <td className="p-2 text-slate-300 font-sans">
+                  <td className="p-2 text-[var(--copy)] font-sans">
                     {t.num_robots} AGVs / {t.num_tasks} Tasks
                   </td>
                   <td className="p-2 text-emerald-400 font-bold">
                     {t.completion_rate_pct ?? ((t.tasks_completed / (t.num_tasks || 1)) * 100).toFixed(0)}%
                   </td>
-                  <td className="p-2 text-slate-200">{t.avg_delivery_time}t</td>
-                  <td className="p-2 text-slate-300">{t.total_distance}m</td>
-                  <td className="p-2 text-slate-400">{t.replans_count}</td>
+                  <td className="p-2 text-[var(--copy)]">{t.avg_delivery_time}t</td>
+                  <td className="p-2 text-[var(--copy)]">{t.total_distance}m</td>
+                  <td className="p-2 text-[var(--muted)]">{t.replans_count}</td>
                   <td className="p-2 text-amber-400">{t.conflicts_prevented}</td>
                   <td className="p-2 text-emerald-400 font-bold">{t.actual_collisions}</td>
                 </tr>

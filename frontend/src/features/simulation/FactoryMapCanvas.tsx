@@ -65,9 +65,9 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
   };
 
   return (
-    <div className="relative bg-[#0c1322] border border-slate-800 rounded-xl p-3 shadow-2xl overflow-auto select-none">
+    <div className="relative bg-[var(--panel)] border border-[var(--line)] rounded-xl p-3 shadow-2xl overflow-auto select-none">
       {/* Top Map Header & Legend */}
-      <div className="flex flex-wrap items-center justify-between pb-3 mb-2 border-b border-slate-800/80 text-xs text-slate-400 gap-2">
+      <div className="flex flex-wrap items-center justify-between pb-3 mb-2 border-b border-[var(--line)] text-xs text-[var(--muted)] gap-2">
         <div className="flex items-center space-x-2">
           <span className="font-mono font-medium text-cyan-400 uppercase tracking-wider">
             Factory Floor Digital Twin
@@ -77,7 +77,7 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
             Grid: {grid.width} &times; {grid.height} ({grid.width * grid.height} cells)
           </span>
           {hoveredCell && (
-            <span className="bg-slate-800 text-slate-200 px-2 py-0.5 rounded font-mono">
+            <span className="bg-slate-800 text-[var(--copy)] px-2 py-0.5 rounded font-mono">
               X:{hoveredCell.x} Y:{hoveredCell.y}
             </span>
           )}
@@ -113,7 +113,7 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
         <svg
           width={mapWidth}
           height={mapHeight}
-          className="rounded-lg shadow-inner bg-[#070b14]"
+          className="rounded-lg shadow-inner bg-[var(--page)]"
         >
           {/* Subtle Grid Lines & Background Cells */}
           {Array.from({ length: grid.height }).map((_, y) =>
@@ -331,7 +331,7 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
         </svg>
       </div>
 
-      <div className="mt-2 text-center text-[11px] text-slate-500 font-sans">
+      <div className="mt-2 text-center text-[11px] text-[var(--muted)] font-sans">
         Click on any cell to place a dynamic barrier or assign tasks &bull; Click any robot to view real-time telemetry
       </div>
     </div>
