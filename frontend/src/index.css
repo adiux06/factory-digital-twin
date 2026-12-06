@@ -8,7 +8,7 @@
   }
   
   body {
-    @apply bg-[#080d1a] text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden;
+    @apply font-sans antialiased selection:bg-cyan-500/30 overflow-x-hidden;\n    background: var(--page);\n    color: var(--copy);
   }
 }
 
@@ -38,3 +38,46 @@
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
+
+:root {
+  color-scheme: dark;
+  --page: #070b14;\n  --line: #1e293b;
+  --panel: #0c1322;
+  --panel-muted: #0f172a;
+  --copy: #e2e8f0;
+  --accent: #22d3ee;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f1f5f9;\n  --line: #cbd5e1;
+  --panel: #ffffff;
+  --panel-muted: #f8fafc;
+  --copy: #0f172a;
+  --accent: #0891b2;
+}
+body { transition: background-color .3s ease, color .3s ease; }
+.app-header {
+  border-color: var(--line);
+  background-color: color-mix(in srgb, var(--panel) 94%, transparent);
+}
+.theme-toggle { border-color: var(--line); background: var(--panel-muted); color: var(--copy); }
+.theme-toggle:hover { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+:where(button, input, select, textarea) {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: ease-out;
+}
+@keyframes factory-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+main > * { animation: factory-enter .38s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+

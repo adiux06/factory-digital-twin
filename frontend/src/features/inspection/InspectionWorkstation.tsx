@@ -112,31 +112,31 @@ export const InspectionWorkstation: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#0c1322] border border-slate-800 rounded-xl p-5 shadow-2xl">
+    <div className="bg-[var(--panel)] border border-[var(--line)] rounded-xl p-5 shadow-2xl">
       {/* Header & Sub-Navigation */}
-      <div className="flex flex-wrap items-center justify-between pb-4 border-b border-slate-800 gap-3">
+      <div className="flex flex-wrap items-center justify-between pb-4 border-b border-[var(--line)] gap-3">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-400">
             <Microscope className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-100">
+            <h2 className="text-base font-bold text-[var(--copy)]">
               AI Visual Inspection Workstation
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[var(--muted)]">
               Automated Optical Inspection (AOI) differential contour defect segmentation
             </p>
           </div>
         </div>
 
         {/* Tab switchers */}
-        <div className="flex items-center bg-slate-900 border border-slate-800 p-1 rounded-lg text-xs space-x-1">
+        <div className="flex items-center bg-[var(--panel-muted)] border border-[var(--line)] p-1 rounded-lg text-xs space-x-1">
           <button
             onClick={() => setActiveTab('station')}
             className={`px-3 py-1.5 rounded font-medium transition-colors ${
               activeTab === 'station'
                 ? 'bg-purple-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-[var(--muted)] hover:text-[var(--copy)]'
             }`}
           >
             Live Inspection
@@ -146,7 +146,7 @@ export const InspectionWorkstation: React.FC = () => {
             className={`px-3 py-1.5 rounded font-medium transition-colors ${
               activeTab === 'evaluation'
                 ? 'bg-purple-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-[var(--muted)] hover:text-[var(--copy)]'
             }`}
           >
             Model Evaluation
@@ -156,7 +156,7 @@ export const InspectionWorkstation: React.FC = () => {
             className={`px-3 py-1.5 rounded font-medium transition-colors ${
               activeTab === 'history'
                 ? 'bg-purple-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-[var(--muted)] hover:text-[var(--copy)]'
             }`}
           >
             Inspection History
@@ -167,8 +167,8 @@ export const InspectionWorkstation: React.FC = () => {
       {activeTab === 'station' && (
         <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3.5">
-              <label className="block text-xs font-semibold text-slate-300 mb-2">
+            <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3.5">
+              <label className="block text-xs font-semibold text-[var(--copy)] mb-2">
                 Select Calibrated Test Specimen
               </label>
               <div className="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
@@ -179,12 +179,12 @@ export const InspectionWorkstation: React.FC = () => {
                     className={`p-2 rounded border cursor-pointer transition-all flex items-center justify-between text-xs ${
                       selectedSampleId === s.id && !uploadedFile
                         ? 'bg-purple-950/40 border-purple-500 text-purple-200 font-medium'
-                        : 'bg-slate-850/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                        : 'bg-slate-850/50 border-[var(--line)] text-[var(--muted)] hover:border-slate-700'
                     }`}
                   >
                     <div>
-                      <span className="font-mono font-bold text-slate-200 block text-[11px]">{s.id}</span>
-                      <span className="text-[10px] text-slate-400">{s.defect_type}</span>
+                      <span className="font-mono font-bold text-[var(--copy)] block text-[11px]">{s.id}</span>
+                      <span className="text-[10px] text-[var(--muted)]">{s.defect_type}</span>
                     </div>
                     <span
                       className={`text-[9px] px-1.5 py-0.5 rounded font-mono ${
@@ -200,14 +200,14 @@ export const InspectionWorkstation: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-lg p-3.5">
-              <label className="block text-xs font-semibold text-slate-300 mb-2">
+            <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3.5">
+              <label className="block text-xs font-semibold text-[var(--copy)] mb-2">
                 Upload Custom Component Image
               </label>
               <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-purple-500/80 rounded-lg p-4 cursor-pointer transition-colors bg-slate-850/30">
-                <Upload className="w-5 h-5 text-slate-400 mb-1" />
-                <span className="text-[11px] text-slate-300">Click to upload JPEG or PNG</span>
-                <span className="text-[10px] text-slate-500">(Max size 5 MB)</span>
+                <Upload className="w-5 h-5 text-[var(--muted)] mb-1" />
+                <span className="text-[11px] text-[var(--copy)]">Click to upload JPEG or PNG</span>
+                <span className="text-[10px] text-[var(--muted)]">(Max size 5 MB)</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png"
@@ -243,22 +243,22 @@ export const InspectionWorkstation: React.FC = () => {
 
           <div className="lg:col-span-8 space-y-4">
             {inspectionResult ? (
-              <div className="bg-slate-900/60 border border-slate-800/80 rounded-lg p-4 space-y-4">
-                <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-800 gap-2">
+              <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between pb-3 border-b border-[var(--line)] gap-2">
                   {getPredictionBadge(inspectionResult.prediction)}
-                  <div className="flex items-center space-x-4 text-xs font-mono text-slate-400">
+                  <div className="flex items-center space-x-4 text-xs font-mono text-[var(--muted)]">
                     <div>
-                      <span className="text-slate-500">Latency: </span>
+                      <span className="text-[var(--muted)]">Latency: </span>
                       <span className="text-cyan-400 font-bold">{inspectionResult.inference_time_ms} ms</span>
                     </div>
                     <div>
-                      <span className="text-slate-500">Model: </span>
-                      <span className="text-slate-300">{inspectionResult.model_name}</span>
+                      <span className="text-[var(--muted)]">Model: </span>
+                      <span className="text-[var(--copy)]">{inspectionResult.model_name}</span>
                     </div>
                   </div>
                 </div>
 
-                <section aria-label="Decision explanation" className="space-y-1 text-sm text-slate-200">
+                <section aria-label="Decision explanation" className="space-y-1 text-sm text-[var(--copy)]">
                   <h3 className="font-semibold">Why this result?</h3>
                   <p>
                     {inspectionResult.prediction === 'ACCEPTABLE'
@@ -268,15 +268,15 @@ export const InspectionWorkstation: React.FC = () => {
                         : 'The marked regions produced a score below the defect cutoff. The result needs review.'}
                   </p>
                   {inspectionResult.defect_count > 0 && (
-                    <p className="text-xs text-slate-400">Red boxes on the inspected image mark the suspected regions.</p>
+                    <p className="text-xs text-[var(--muted)]">Red boxes on the inspected image mark the suspected regions.</p>
                   )}
                 </section>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-slate-850/60 p-3 rounded-lg border border-slate-800">
+                  <div className="bg-slate-850/60 p-3 rounded-lg border border-[var(--line)]">
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="text-slate-400">Anomaly Defect Score</span>
-                      <span className="font-mono font-bold text-slate-100">
+                      <span className="text-[var(--muted)]">Anomaly Defect Score</span>
+                      <span className="font-mono font-bold text-[var(--copy)]">
                         {inspectionResult.anomaly_score.toFixed(3)}
                       </span>
                     </div>
@@ -288,16 +288,16 @@ export const InspectionWorkstation: React.FC = () => {
                         style={{ width: `${Math.min(100, inspectionResult.anomaly_score * 100)}%` }}
                       ></div>
                     </div>
-                    <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+                    <div className="flex justify-between text-[10px] text-[var(--muted)] mt-1 font-mono">
                       <span>0.0 (Nominal)</span>
                       <span>Defect cutoff: {inspectionResult.anomaly_threshold}</span>
                       <span>1.0 (Critical)</span>
                     </div>
                   </div>
 
-                  <div className="bg-slate-850/60 p-3 rounded-lg border border-slate-800">
+                  <div className="bg-slate-850/60 p-3 rounded-lg border border-[var(--line)]">
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="text-slate-400">Model Decision Confidence</span>
+                      <span className="text-[var(--muted)]">Model Decision Confidence</span>
                       <span className="font-mono font-bold text-cyan-400">
                         {(inspectionResult.confidence * 100).toFixed(1)}%
                       </span>
@@ -308,7 +308,7 @@ export const InspectionWorkstation: React.FC = () => {
                         style={{ width: `${inspectionResult.confidence * 100}%` }}
                       ></div>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-1">
+                    <div className="text-[10px] text-[var(--muted)] mt-1">
                       Classification: {inspectionResult.defect_type || 'None'}
                     </div>
                   </div>
@@ -316,10 +316,10 @@ export const InspectionWorkstation: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   <div className="text-center">
-                    <span className="block text-xs font-mono text-slate-400 mb-1.5">
+                    <span className="block text-xs font-mono text-[var(--muted)] mb-1.5">
                       1. Inspected Flange Component
                     </span>
-                    <div className="border border-slate-800 rounded-lg overflow-hidden bg-black/40 flex items-center justify-center p-2">
+                    <div className="border border-[var(--line)] rounded-lg overflow-hidden bg-black/40 flex items-center justify-center p-2">
                       <img
                         src={
                           previewUrl ||
@@ -345,7 +345,7 @@ export const InspectionWorkstation: React.FC = () => {
                           className="w-56 h-56 object-contain rounded shadow"
                         />
                       ) : (
-                        <div className="w-56 h-56 flex items-center justify-center text-slate-500 text-xs">
+                        <div className="w-56 h-56 flex items-center justify-center text-[var(--muted)] text-xs">
                           No annotation produced
                         </div>
                       )}
@@ -353,27 +353,27 @@ export const InspectionWorkstation: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-center text-xs bg-slate-850/40 p-2.5 rounded border border-slate-800/60">
+                <div className="grid grid-cols-3 gap-2 text-center text-xs bg-slate-850/40 p-2.5 rounded border border-[var(--line)]">
                   <div>
-                    <span className="block text-[10px] text-slate-500">Defect Contours</span>
-                    <span className="font-mono font-bold text-slate-200">
+                    <span className="block text-[10px] text-[var(--muted)]">Defect Contours</span>
+                    <span className="font-mono font-bold text-[var(--copy)]">
                       {inspectionResult.defect_count} detected
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-slate-500">Max Defect Area</span>
-                    <span className="font-mono font-bold text-slate-200">
+                    <span className="block text-[10px] text-[var(--muted)]">Max Defect Area</span>
+                    <span className="font-mono font-bold text-[var(--copy)]">
                       {inspectionResult.max_defect_area_px} px
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-slate-500">Inspection Station</span>
+                    <span className="block text-[10px] text-[var(--muted)]">Inspection Station</span>
                     <span className="font-mono font-bold text-purple-400">QC_INSPECTION_1</span>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="p-12 text-center text-slate-500 text-xs bg-slate-900/40 rounded-lg border border-slate-800">
+              <div className="p-12 text-center text-[var(--muted)] text-xs bg-[var(--panel-muted)] rounded-lg border border-[var(--line)]">
                 {isAnalyzing ? 'Inspecting the selected image…' : 'Select a specimen or upload an image to inspect it.'}
               </div>
             )}
@@ -384,40 +384,40 @@ export const InspectionWorkstation: React.FC = () => {
       {activeTab === 'evaluation' && evaluationMetrics && (
         <div className="mt-4 space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
-              <span className="text-[11px] text-slate-400 block">Precision</span>
+            <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3 text-center">
+              <span className="text-[11px] text-[var(--muted)] block">Precision</span>
               <span className="text-xl font-bold font-mono text-cyan-400">
                 {(evaluationMetrics.precision * 100).toFixed(1)}%
               </span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
-              <span className="text-[11px] text-slate-400 block">Recall</span>
+            <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3 text-center">
+              <span className="text-[11px] text-[var(--muted)] block">Recall</span>
               <span className="text-xl font-bold font-mono text-emerald-400">
                 {(evaluationMetrics.recall * 100).toFixed(1)}%
               </span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
-              <span className="text-[11px] text-slate-400 block">F1-Score</span>
+            <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3 text-center">
+              <span className="text-[11px] text-[var(--muted)] block">F1-Score</span>
               <span className="text-xl font-bold font-mono text-purple-400">
                 {(evaluationMetrics.f1_score * 100).toFixed(1)}%
               </span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
-              <span className="text-[11px] text-slate-400 block">Mean Latency</span>
+            <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-3 text-center">
+              <span className="text-[11px] text-[var(--muted)] block">Mean Latency</span>
               <span className="text-xl font-bold font-mono text-amber-400">
                 {evaluationMetrics.mean_inference_time_ms} ms
               </span>
             </div>
           </div>
 
-          <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
-            <h4 className="text-xs font-semibold text-slate-300 mb-3">
+          <div className="bg-[var(--panel-muted)] border border-[var(--line)] rounded-lg p-4">
+            <h4 className="text-xs font-semibold text-[var(--copy)] mb-3">
               Ground-Truth Confusion Matrix (Held-out Test Split)
             </h4>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-center border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400">
+                  <tr className="border-b border-[var(--line)] text-[var(--muted)]">
                     <th className="p-2 text-left">Ground Truth \ Predicted</th>
                     <th className="p-2 text-rose-400 font-semibold">Predicted DEFECT</th>
                     <th className="p-2 text-emerald-400 font-semibold">Predicted ACCEPTABLE</th>
@@ -425,17 +425,17 @@ export const InspectionWorkstation: React.FC = () => {
                 </thead>
                 <tbody className="font-mono divide-y divide-slate-800/60">
                   <tr>
-                    <td className="p-2 text-left text-slate-300 font-sans font-medium">Actual DEFECTIVE</td>
+                    <td className="p-2 text-left text-[var(--copy)] font-sans font-medium">Actual DEFECTIVE</td>
                     <td className="p-2 bg-purple-950/30 text-purple-300 font-bold">
                       {evaluationMetrics.true_positives} (True Positive)
                     </td>
-                    <td className="p-2 text-slate-400">
+                    <td className="p-2 text-[var(--muted)]">
                       {evaluationMetrics.false_negatives} (False Negative)
                     </td>
                   </tr>
                   <tr>
-                    <td className="p-2 text-left text-slate-300 font-sans font-medium">Actual ACCEPTABLE</td>
-                    <td className="p-2 text-slate-400">
+                    <td className="p-2 text-left text-[var(--copy)] font-sans font-medium">Actual ACCEPTABLE</td>
+                    <td className="p-2 text-[var(--muted)]">
                       {evaluationMetrics.false_positives} (False Positive)
                     </td>
                     <td className="p-2 bg-emerald-950/30 text-emerald-300 font-bold">
@@ -445,7 +445,7 @@ export const InspectionWorkstation: React.FC = () => {
                 </tbody>
               </table>
             </div>
-            <div className="mt-3 text-[11px] text-slate-500">
+            <div className="mt-3 text-[11px] text-[var(--muted)]">
               Evaluated across {evaluationMetrics.total_evaluated} rigorously split test samples. Accuracy: {(evaluationMetrics.accuracy * 100).toFixed(1)}%.
             </div>
           </div>
@@ -455,7 +455,7 @@ export const InspectionWorkstation: React.FC = () => {
       {activeTab === 'history' && (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-xs text-left divide-y divide-slate-800">
-            <thead className="bg-slate-900/60 text-slate-400">
+            <thead className="bg-[var(--panel-muted)] text-[var(--muted)]">
               <tr>
                 <th className="p-2.5">Record ID</th>
                 <th className="p-2.5">Sample / Specimen</th>
@@ -469,8 +469,8 @@ export const InspectionWorkstation: React.FC = () => {
             <tbody className="divide-y divide-slate-800/60 font-mono">
               {recentHistory.map((rec) => (
                 <tr key={rec.id} className="hover:bg-slate-850/40">
-                  <td className="p-2.5 text-slate-300">{rec.id}</td>
-                  <td className="p-2.5 text-slate-400 font-sans">{rec.sample_id}</td>
+                  <td className="p-2.5 text-[var(--copy)]">{rec.id}</td>
+                  <td className="p-2.5 text-[var(--muted)] font-sans">{rec.sample_id}</td>
                   <td className="p-2.5">
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
@@ -483,9 +483,9 @@ export const InspectionWorkstation: React.FC = () => {
                     </span>
                   </td>
                   <td className="p-2.5 text-cyan-400">{(rec.confidence * 100).toFixed(0)}%</td>
-                  <td className="p-2.5 text-slate-300">{rec.anomaly_score.toFixed(3)}</td>
-                  <td className="p-2.5 text-slate-400 font-sans">{rec.defect_type || 'None'}</td>
-                  <td className="p-2.5 text-slate-400">{rec.inference_time_ms} ms</td>
+                  <td className="p-2.5 text-[var(--copy)]">{rec.anomaly_score.toFixed(3)}</td>
+                  <td className="p-2.5 text-[var(--muted)] font-sans">{rec.defect_type || 'None'}</td>
+                  <td className="p-2.5 text-[var(--muted)]">{rec.inference_time_ms} ms</td>
                 </tr>
               ))}
             </tbody>
@@ -495,3 +495,4 @@ export const InspectionWorkstation: React.FC = () => {
     </div>
   );
 };
+

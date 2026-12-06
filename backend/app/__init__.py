@@ -1,1 +1,0 @@
-"""FactoryTwin Backend Application Package"""
