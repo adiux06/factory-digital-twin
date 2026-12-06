@@ -5,6 +5,7 @@ interface FactoryMapProps {
   grid: GridMapData;
   robots: Record<string, Robot>;
   tasks: Record<string, Task>;
+  running: boolean;
   completedDelivery?: Task;
   selectedRobotId: string | null;
   onSelectRobot: (robotId: string | null) => void;
@@ -14,6 +15,8 @@ interface FactoryMapProps {
 export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
   grid,
   completedDelivery,
+  tasks,
+  running,
   robots,
   selectedRobotId,
   onSelectRobot,
@@ -24,6 +27,24 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
   const cellSize = 38;
   const mapWidth = grid.width * cellSize;
   const mapHeight = grid.height * cellSize;
+
+  const selected = selectedRobotId ? robots[selectedRobotId] : undefined;
+  const job = selected?.task_id ? tasks[selected.task_id] : undefined;
+  const collecting = job?.status === 'ASSIGNED' || job?.status === 'PICKING_UP';
+  const nextStop = collecting ? job?.pickup_location : job?.status === 'DELIVERING' ? job.destination : undefined;
+  const stations = collecting ? grid.pickup_stations : grid.delivery_stations;
+  const station = Object.entries(stations).find(([, point]) => point.x === nextStop?.x && point.y === nextStop?.y);
+  const stopLabel = station?.[0].replace(/_/g, ' ') ?? (nextStop && `(${nextStop.x}, ${nextStop.y})`);
+
+  function activity(robot: Robot) {
+    if (robot.status === 'FAULTED') return robot.current_fault || 'Robot fault. Recovery required.';
+    if (!running) return 'Simulation paused. Use Run Simulation to advance the clock.';
+    if (robot.status === 'WAITING') return 'Waiting for a clear route.';
+    if (robot.status === 'INSPECTING') return 'Waiting for quality inspection.';
+    if (robot.status === 'IDLE') return robot.tasks_completed ? 'Delivery complete. Available for another job.' : 'Available for a job.';
+    if (robot.status === 'COMPLETED') return 'Arrived at the waypoint.';
+    return collecting ? 'Travelling to collect the shipment.' : job?.status === 'DELIVERING' ? 'Carrying the shipment to its destination.' : 'Following the assigned route.';
+  }
 
   // Static obstacle set for fast lookup
   const staticObstacleSet = new Set(
@@ -252,6 +273,12 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
             })
           )}
 
+          {nextStop && (
+            <rect pointerEvents="none" x={nextStop.x * cellSize + 2} y={nextStop.y * cellSize + 2}
+              width={cellSize - 4} height={cellSize - 4} rx="5" fill="none"
+              stroke="var(--accent)" strokeWidth="3" strokeDasharray="5 2" />
+          )}
+
           {/* Planned Paths of Robots */}
           {Object.values(robots).map((robot) => {
             if (!robot.planned_path || robot.planned_path.length < 2) return null;
@@ -342,7 +369,11 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
       </div>
 
       <div className="mt-2 text-center text-[11px] text-[var(--muted)] font-sans">
-        Select a robot to follow its route. Select a floor cell to place a barrier.
+        {selected ? (
+          <p role="status"><strong>{selected.id}</strong> · {activity(selected)}
+            {nextStop && <span> Next stop (outlined): {stopLabel}.</span>}
+          </p>
+        ) : 'Select a robot to see its activity and next stop. Select a floor cell to place a barrier.'}
       </div>
     </div>
   );

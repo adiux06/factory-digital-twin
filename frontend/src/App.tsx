@@ -398,6 +398,7 @@ export default function App() {
             <div className="floor-workspace">
             <FactoryMapCanvas
               grid={state.grid}
+              running={state.is_running}
               completedDelivery={demo?.status === 'COMPLETED' ? demo : undefined}
               robots={state.robots}
               tasks={state.tasks}
@@ -426,6 +427,9 @@ export default function App() {
                       INSPECTION_PENDING: 'Waiting for inspection', COMPLETED: 'Delivery complete',
                       FAILED: demo.failure_reason || 'Delivery failed', CANCELLED: 'Delivery cancelled',
                     })[demo.status] : 'Waiting for dispatch'}
+                    {demo?.status === 'COMPLETED' && demo.completed_at_tick != null && (
+                      <span> · {demo.completed_at_tick - demo.created_at_tick} ticks from dispatch</span>
+                    )}
                   </p>
                 )}
                 {demoError && <p role="alert" className="mt-1 text-xs text-amber-300">{demoError}</p>}

@@ -110,6 +110,7 @@ describe('FactoryTwin Frontend Components', () => {
 
     const { container } = render(
       <FactoryMapCanvas
+        running={false}
         grid={mockGrid}
         robots={{}}
         tasks={{}}
