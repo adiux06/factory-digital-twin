@@ -45,29 +45,34 @@ export default function App() {
   }, [demoRobot, demoId]);
 
   const runDemo = async () => {
-    if (!simulationId || !state || launchingDemo) return;
+    if (!state || launchingDemo || (demoId && !demoFinished)) return;
     setLaunchingDemo(true);
     setDemoError('');
-    let taskCreated = false;
     try {
-      const pickup = state.grid.pickup_stations.PICKUP_A;
-      const bay = state.grid.delivery_stations.BAY_OUT_1;
-      const result = await api.createTask(simulationId, {
+      if (state.is_running) await handlePause();
+      const created = await api.createSimulation('NEAREST_ROBOT', 3, 'default_factory', true);
+      if (!created.simulation_id) throw new Error('Simulation could not be created');
+      setSimulationId(created.simulation_id);
+      setSelectedRobotId(null);
+      setDemoId(null);
+
+      const pickup = created.state.grid.pickup_stations.PICKUP_A;
+      const bay = created.state.grid.delivery_stations.BAY_OUT_1;
+      const result = await api.createTask(created.simulation_id, {
         pickup_x: pickup.x, pickup_y: pickup.y, dest_x: bay.x, dest_y: bay.y,
         priority: 'HIGH', requires_inspection: false, item_type: 'Guided delivery',
       });
       if (!result.task_id) throw new Error('Task creation failed');
-      taskCreated = true;
       setDemoId(result.task_id);
-      const run = await api.startSimulation(simulationId);
+      const run = await api.startSimulation(created.simulation_id);
       if (!['started', 'already_running'].includes(run.status)) throw new Error('Start failed');
-    } catch {
-      setDemoError(taskCreated ? 'Delivery queued. Use Start to run the simulation.' : 'Could not queue the delivery. Please retry.');
+    } catch (error) {
+      console.error('Could not start guided delivery', error);
+      setDemoError('Could not start the delivery. Please try again.');
     } finally {
       setLaunchingDemo(false);
     }
   };
-
   const pending = useRef<Promise<void> | null>(null);
 
   // Initialize simulation on load
@@ -518,3 +523,4 @@ export default function App() {
     </div>
   );
 }
+
