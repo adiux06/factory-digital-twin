@@ -15,12 +15,18 @@ from app.schemas.simulation import (
     ScenarioResponse,
 )
 from app.simulation.grid import Position
+from app.simulation.aisle_demo import aisle_comparison
 from app.simulation.task import Task
 from app.services.simulation_manager import simulation_manager
 from app.db.session import get_db
 from app.db.models import SimulationRunRecord, TaskRecord
 
 router = APIRouter(prefix="/simulations", tags=["Simulations"])
+
+
+@router.get("/aisle-demo")
+def get_aisle_demo():
+    return aisle_comparison()
 
 
 @router.get("/scenarios", response_model=List[ScenarioResponse])

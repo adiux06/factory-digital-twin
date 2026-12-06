@@ -185,3 +185,9 @@ main > * { animation: factory-enter .38s ease-out both; }
  @keyframes scene-settle { from {transform:scale(1.065)} to {transform:scale(1)} }
  @keyframes title-rise { from {opacity:0; transform:translateY(.55rem)} to {opacity:1; transform:translateY(0)} }
 }
+
+.aisle-experiment { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 1.6fr); gap: 1.25rem; align-items: center; padding: 1.25rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--panel); }
+.aisle-experiment h2 { font-weight: 700; }
+.aisle-experiment p { margin: .55rem 0; font-size: .85rem; color: var(--muted); }
+.aisle-experiment svg { width: 100%; background: var(--floor-cell); border-radius: .5rem; }
+@media (max-width: 680px) { .aisle-experiment { grid-template-columns: 1fr; } }

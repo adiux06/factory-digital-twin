@@ -1,3 +1,4 @@
+import { AisleExperiment } from "./features/simulation/AisleExperiment";
 import { useState, useEffect, useRef } from 'react';
 import { useSimulationSocket } from './hooks/useSimulationSocket';
 import { api } from './services/api';
@@ -441,6 +442,8 @@ export default function App() {
               </button>
             </section>
             </div>
+
+            <AisleExperiment />
 
             {selectedCellAction && (
               <div className="bg-[var(--panel-muted)] border border-cyan-800 p-3 rounded-lg flex items-center justify-between text-xs animate-fadeIn">
