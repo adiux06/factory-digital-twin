@@ -169,9 +169,9 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen font-sans flex flex-col transition-colors duration-300 ${theme === "dark" ? "bg-[var(--page)] text-[var(--copy)]" : "bg-slate-100 text-slate-900"}`}>
+    <div className={`studio-shell min-h-screen font-sans flex flex-col transition-colors duration-300 ${theme === "dark" ? "bg-[var(--page)] text-[var(--copy)]" : "bg-slate-100 text-slate-900"}`}>
       {/* Top Main Navigation Header */}
-      <header className="app-header border-b sticky top-0 z-50 px-6 py-3 backdrop-blur transition-colors duration-300">
+      <header className="studio-nav app-header border-b sticky top-0 z-50 px-6 py-3 backdrop-blur transition-colors duration-300">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-600 to-sky-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
@@ -258,6 +258,10 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-5">
+        <section key={activeTab} className="studio-banner" aria-label="Current workspace">
+          <img src={`/scenes/${activeTab}.webp`} alt="" />
+          <h2>{{ factory: 'Factory floor', inspection: 'Optical inspection', analytics: 'Scheduler benchmarks', docs: 'System architecture' }[activeTab]}</h2>
+        </section>
         {!state && activeTab === 'factory' && (
           <div className="flex flex-col items-center justify-center py-28 space-y-4">
             <div className="w-12 h-12 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin"></div>

@@ -159,3 +159,29 @@ main > * { animation: factory-enter .38s ease-out both; }
 [data-theme="light"] :is(.text-amber-300, .text-amber-400) { color: #8c5007; }
 [data-theme="light"] .text-purple-400 { color: #783db0; }
 [data-theme="light"] button.bg-slate-800 { background: #e4ebef; color: var(--copy); border-color: var(--line); }
+
+/* Foundry palette and photographic workspace headers */
+:root { --page:#181816; --panel:#242421; --panel-muted:#2c2d28; --copy:#f4f1e9; --muted:#b9b8ab; --line:#45453e; --accent:#ffad55; --floor-cell:#202522; --floor-grid:#353e38; --rack-fill:#35453d; --rack-line:#546458; }
+:root[data-theme="light"] { --page:#f3f0e8; --panel:#fffdf7; --panel-muted:#eae8de; --copy:#292922; --muted:#56594e; --line:#d2d0c3; --accent:#96450d; --floor-cell:#f5f2e8; --floor-grid:#d8dacb; --rack-fill:#c8d3c4; --rack-line:#9ba995; }
+.studio-shell { background: var(--page); color:var(--copy); }
+.studio-nav { border-bottom:2px solid var(--accent); }
+.studio-nav nav { background:transparent; border-color:transparent; }
+.studio-nav nav button { border-radius:2rem; }
+.studio-nav nav button.text-white, .studio-nav .bg-gradient-to-tr, .delivery-action { background:#b85416; color:white; }
+.delivery-action:hover:enabled { background:#98430e; }
+.studio-shell .rounded-xl { border-radius: .55rem; }
+.studio-shell .shadow-2xl,.studio-shell .shadow-xl { box-shadow:0 5px 22px #19160712; }
+.studio-shell :is(.text-cyan-400,.text-cyan-300) { color:var(--accent); }
+.studio-banner { position:relative; isolation:isolate; min-height:clamp(9rem,18vw,14rem); overflow:hidden; display:flex; align-items:end; padding:clamp(1.25rem,3vw,2.75rem); border-radius:.6rem; background:#242421; }
+.studio-banner img { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:60% 52%; }
+.studio-banner::before { content:''; position:absolute; z-index:-1; inset:0; background:linear-gradient(85deg,#11150fee, #14140f80 50%,transparent); }
+.studio-banner h2 { color:#fff8e9; max-width:85%; font-size:clamp(2.1rem,5vw,4.6rem); font-weight:650; letter-spacing:-.055em; line-height:1; }
+.studio-shell :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(prefers-reduced-motion:no-preference) {
+ .studio-banner img { animation:scene-settle 1.2s cubic-bezier(.2,.7,.2,1) both; }
+ .studio-banner h2 { animation:title-rise .5s ease-out both; }
+ .studio-shell main button:enabled { transition:transform .16s,background-color .16s; }
+ .studio-shell main button:enabled:active { transform:scale(.97); }
+ @keyframes scene-settle { from {transform:scale(1.065)} to {transform:scale(1)} }
+ @keyframes title-rise { from {opacity:0; transform:translateY(.55rem)} to {opacity:1; transform:translateY(0)} }
+}
