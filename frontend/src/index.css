@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    color-scheme: dark;
-  }
+  :root { color-scheme: dark; }
   
   body {
-    @apply font-sans antialiased selection:bg-cyan-500/30 overflow-x-hidden;\n    background: var(--page);\n    color: var(--copy);
+    @apply font-sans antialiased selection:bg-cyan-500/30 overflow-x-hidden;
+    background: var(--page);
+    color: var(--copy);
   }
 }
 
@@ -41,7 +41,8 @@
 
 :root {
   color-scheme: dark;
-  --page: #070b14;\n  --line: #1e293b;
+  --page: #070b14;
+  --line: #1e293b;
   --panel: #0c1322;
   --panel-muted: #0f172a;
   --copy: #e2e8f0;
@@ -49,7 +50,8 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --page: #f1f5f9;\n  --line: #cbd5e1;
+  --page: #f1f5f9;
+  --line: #cbd5e1;
   --panel: #ffffff;
   --panel-muted: #f8fafc;
   --copy: #0f172a;
