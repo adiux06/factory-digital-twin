@@ -21,6 +21,8 @@ import {
   AlertTriangle,
   BookOpen,
   Layers,
+  Route,
+  Check,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -177,15 +179,13 @@ export default function App() {
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h1 className="text-base font-extrabold tracking-tight text-white m-0">
+                <h1 className="text-lg font-extrabold tracking-tight text-[var(--copy)] m-0">
                   FACTORY<span className="text-cyan-400">TWIN</span>
                 </h1>
-                <span className="text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-mono px-1.5 py-0.5 rounded font-semibold">
-                  v0.1.0
-                </span>
+
               </div>
               <p className="text-[11px] text-[var(--muted)] m-0">
-                Intelligent Factory Digital Twin & AI Inspection Platform
+                Factory simulation & inspection
               </p>
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function App() {
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Digital Twin Floor</span>
+              <span>Factory floor</span>
             </button>
             <button
               onClick={() => setActiveTab('inspection')}
@@ -211,7 +211,7 @@ export default function App() {
               }`}
             >
               <Microscope className="w-3.5 h-3.5" />
-              <span>AI Vision QC</span>
+              <span>Inspection</span>
             </button>
             <button
               onClick={() => setActiveTab('analytics')}
@@ -222,7 +222,7 @@ export default function App() {
               }`}
             >
               <BarChart2 className="w-3.5 h-3.5" />
-              <span>Algorithm Benchmarks</span>
+              <span>Benchmarks</span>
             </button>
             <button
               onClick={() => setActiveTab('docs')}
@@ -249,7 +249,7 @@ export default function App() {
               }`}
             ></span>
             <span className="font-mono text-[11px] text-[var(--muted)]">
-              {isConnected ? 'LIVE WS CONNECTED' : 'OFFLINE / RECONNECTING'}
+              {isConnected ? 'Live connection' : 'Connecting'}
             </span>
             </div>
           </div>
@@ -275,7 +275,7 @@ export default function App() {
         )}
 
         {state && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="floor-metrics grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
             <div className="bg-[var(--panel)] border border-[var(--line)] p-3 rounded-xl shadow-lg">
               <span className="text-[10px] text-[var(--muted)] font-mono uppercase tracking-wider block">Simulation Clock</span>
               <span className="text-xl font-bold font-mono text-cyan-400">
@@ -315,7 +315,7 @@ export default function App() {
               <span className="text-[10px] text-[var(--muted)] font-mono uppercase tracking-wider block">Actual Collisions</span>
               <span className="text-xl font-bold font-mono text-emerald-400 flex items-center space-x-1">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 inline" />
-                <span>0 (Zero)</span>
+                <span>{state.metrics.actual_collisions}</span>
               </span>
             </div>
           </div>
@@ -391,12 +391,30 @@ export default function App() {
               </div>
             </div>
 
-            <section aria-label="Guided robot delivery" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-900 bg-[var(--panel-muted)] p-4">
-              <div>
-                <h2 className="text-sm font-semibold">Guided delivery</h2>
-                <p className="text-xs text-[var(--muted)]">Follow one shipment from Pickup A to Outbound Bay 1.</p>
+            <div className="floor-workspace">
+            <FactoryMapCanvas
+              grid={state.grid}
+              completedDelivery={demo?.status === 'COMPLETED' ? demo : undefined}
+              robots={state.robots}
+              tasks={state.tasks}
+              selectedRobotId={selectedRobotId}
+              onSelectRobot={setSelectedRobotId}
+              onCellClick={handleCellClick}
+            />
+            <section aria-label="Guided robot delivery" className="delivery-card" data-complete={demo?.status === 'COMPLETED'}>
+              <div className="delivery-heading">
+                <span className="delivery-emblem" aria-hidden="true">
+                  {demo?.status === 'COMPLETED' ? <Check className="delivery-check" /> : <Route />}
+                </span>
+                <h2>Guided delivery</h2>
+              </div>
+              <ol className="delivery-stops" aria-label="Delivery route">
+                <li><small>Pickup</small><strong>Pickup A</strong></li>
+                <li><small>Destination</small><strong>Outbound Bay 1</strong></li>
+              </ol>
+              <div className="delivery-outcome">
                 {demoId && (
-                  <p aria-live="polite" className="mt-2 text-sm text-cyan-300">
+                  <p aria-live="polite" className="delivery-status">
                     {demoRobot && <strong>{demoRobot} · </strong>}
                     {demo ? ({
                       PENDING: 'Waiting for a robot', ASSIGNED: 'Heading to Pickup A',
@@ -409,19 +427,12 @@ export default function App() {
                 {demoError && <p role="alert" className="mt-1 text-xs text-amber-300">{demoError}</p>}
               </div>
               <button onClick={runDemo} disabled={launchingDemo || Boolean(demoId && !demoFinished)}
-                className="rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-600 disabled:bg-slate-700">
+                className="delivery-action">
+                {demoFinished ? <RotateCcw size={15} /> : <Play size={15} />}
                 {launchingDemo ? 'Starting…' : demoFinished ? 'Run again' : demoId ? 'Demo in progress' : 'Run a demo'}
               </button>
             </section>
-
-            <FactoryMapCanvas
-              grid={state.grid}
-              robots={state.robots}
-              tasks={state.tasks}
-              selectedRobotId={selectedRobotId}
-              onSelectRobot={setSelectedRobotId}
-              onCellClick={handleCellClick}
-            />
+            </div>
 
             {selectedCellAction && (
               <div className="bg-[var(--panel-muted)] border border-cyan-800 p-3 rounded-lg flex items-center justify-between text-xs animate-fadeIn">

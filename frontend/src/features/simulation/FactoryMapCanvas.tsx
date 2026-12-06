@@ -5,6 +5,7 @@ interface FactoryMapProps {
   grid: GridMapData;
   robots: Record<string, Robot>;
   tasks: Record<string, Task>;
+  completedDelivery?: Task;
   selectedRobotId: string | null;
   onSelectRobot: (robotId: string | null) => void;
   onCellClick: (pos: Position) => void;
@@ -12,6 +13,7 @@ interface FactoryMapProps {
 
 export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
   grid,
+  completedDelivery,
   robots,
   selectedRobotId,
   onSelectRobot,
@@ -65,16 +67,16 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
   };
 
   return (
-    <div className="relative bg-[var(--panel)] border border-[var(--line)] rounded-xl p-3 shadow-2xl overflow-auto select-none">
+    <div className="floor-board relative bg-[var(--panel)] border border-[var(--line)] rounded-xl p-3 shadow-2xl overflow-auto select-none">
       {/* Top Map Header & Legend */}
       <div className="flex flex-wrap items-center justify-between pb-3 mb-2 border-b border-[var(--line)] text-xs text-[var(--muted)] gap-2">
         <div className="flex items-center space-x-2">
           <span className="font-mono font-medium text-cyan-400 uppercase tracking-wider">
-            Factory Floor Digital Twin
+            Factory floor
           </span>
           <span className="text-slate-600">|</span>
           <span>
-            Grid: {grid.width} &times; {grid.height} ({grid.width * grid.height} cells)
+            {grid.width} × {grid.height}
           </span>
           {hoveredCell && (
             <span className="bg-slate-800 text-[var(--copy)] px-2 py-0.5 rounded font-mono">
@@ -109,11 +111,12 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
       </div>
 
       {/* SVG Canvas Map */}
-      <div className="flex justify-center">
+      <div className="floor-surface flex justify-center">
         <svg
+          viewBox={`0 0 ${mapWidth} ${mapHeight}`}
           width={mapWidth}
           height={mapHeight}
-          className="rounded-lg shadow-inner bg-[var(--page)]"
+          className="floor-map rounded-lg"
         >
           {/* Subtle Grid Lines & Background Cells */}
           {Array.from({ length: grid.height }).map((_, y) =>
@@ -127,12 +130,12 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
               const workstation = isWorkstation(x, y);
               const charging = isCharging(x, y);
 
-              let fillColor = '#070b14';
-              let strokeColor = '#162238';
+              let fillColor = 'var(--floor-cell)';
+              let strokeColor = 'var(--floor-grid)';
 
               if (isWall) {
-                fillColor = '#151e33';
-                strokeColor = '#1e2d4d';
+                fillColor = 'var(--rack-fill)';
+                strokeColor = 'var(--rack-line)';
               } else if (isDynamic) {
                 fillColor = '#881337'; // Rose hazard
                 strokeColor = '#f43f5e';
@@ -176,7 +179,7 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
                       y1={y * cellSize + 4}
                       x2={(x + 1) * cellSize - 4}
                       y2={(y + 1) * cellSize - 4}
-                      stroke="#27395e"
+                      stroke="var(--rack-line)" pointerEvents="none"
                       strokeWidth={1.5}
                     />
                   )}
@@ -241,7 +244,7 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
                       fill="#facc15"
                       fontSize="11"
                     >
-                      &zap;
+                      ⚡
                     </text>
                   )}
                 </g>
@@ -284,7 +287,8 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
             return (
               <g
                 key={robot.id}
-                className="cursor-pointer transition-transform duration-200"
+                className="floor-robot cursor-pointer"
+                style={{ transform: `translate(${rx}px, ${ry}px)` }}
                 onClick={(e) => {
                   e.stopPropagation();
                   onSelectRobot(robot.id);
@@ -292,8 +296,8 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
               >
                 {isSelected && (
                   <circle
-                    cx={rx}
-                    cy={ry}
+                    cx={0}
+                    cy={0}
                     r={cellSize / 2 + 4}
                     fill="none"
                     stroke="#38bdf8"
@@ -304,19 +308,19 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
                 )}
 
                 <circle
-                  cx={rx}
-                  cy={ry}
+                  cx={0}
+                  cy={0}
                   r={cellSize / 2 - 3}
                   fill="#0f172a"
                   stroke={color}
                   strokeWidth={2.4}
                 />
 
-                <circle cx={rx} cy={ry} r={cellSize / 2 - 7} fill={color} opacity={0.25} />
+                <circle cx={0} cy={0} r={cellSize / 2 - 7} fill={color} opacity={0.25} />
 
                 <text
-                  x={rx}
-                  y={ry + 3.5}
+                  x={0}
+                  y={3.5}
                   textAnchor="middle"
                   fill="#f8fafc"
                   fontSize="9"
@@ -328,11 +332,17 @@ export const FactoryMapCanvas: React.FC<FactoryMapProps> = ({
               </g>
             );
           })}
+          {completedDelivery && (
+            <g key={completedDelivery.id} pointerEvents="none" aria-hidden="true"
+              transform={`translate(${(completedDelivery.destination.x + 0.5) * cellSize} ${(completedDelivery.destination.y + 0.5) * cellSize})`}>
+              <circle className="arrival-ring" r={cellSize * 0.5} fill="none" stroke="var(--arrival)" strokeWidth="2" />
+            </g>
+          )}
         </svg>
       </div>
 
       <div className="mt-2 text-center text-[11px] text-[var(--muted)] font-sans">
-        Click on any cell to place a dynamic barrier or assign tasks &bull; Click any robot to view real-time telemetry
+        Select a robot to follow its route. Select a floor cell to place a barrier.
       </div>
     </div>
   );
