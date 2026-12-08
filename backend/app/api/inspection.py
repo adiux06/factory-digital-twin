@@ -1,14 +1,15 @@
-from pathlib import Path
-from typing import List, Optional
+from hashlib import sha256
+from secrets import token_urlsafe
+from typing import Optional
 import uuid
-from fastapi import APIRouter, File, UploadFile, Query, HTTPException, Depends
+from fastapi import APIRouter, File, UploadFile, Query, HTTPException, Depends, Request, Response
 from sqlalchemy.orm import Session
 
-from app.core.config import DATASETS_DIR, STORAGE_DIR
+from app.core.config import DATASETS_DIR
 from app.inspection.dataset import create_industrial_inspection_dataset
 from app.inspection.pipeline import VisionInspectionEngine, InspectionResult, EvaluationMetrics
 from app.db.session import get_db
-from app.db.models import InspectionRecord
+from app.db.models import InspectionOwner, InspectionRecord
 
 router = APIRouter(prefix="/inspection", tags=["Quality Inspection"])
 
@@ -41,6 +42,8 @@ def get_sample_images():
 
 @router.post("/analyze", response_model=InspectionResult)
 async def analyze_product_image(
+    request: Request,
+    response: Response,
     sample_id: Optional[str] = Query(None, description="ID of a sample part from the dataset"),
     file: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db),
@@ -58,16 +61,9 @@ async def analyze_product_image(
             raise HTTPException(status_code=400, detail=f"Unsupported image type: {file.content_type}. Use JPEG, PNG or WebP.")
 
         # Read and validate size (max 5 MB)
-        contents = await file.read()
+        contents = await file.read(5 * 1024 * 1024 + 1)
         if len(contents) > 5 * 1024 * 1024:
             raise HTTPException(status_code=400, detail="File too large (exceeds 5 MB limit)")
-
-        # Save to storage
-        upload_name = f"{uuid.uuid4().hex}_{file.filename}"
-        saved_file = STORAGE_DIR / "uploads" / upload_name
-        with open(saved_file, "wb") as f:
-            f.write(contents)
-        saved_path = str(saved_file)
 
         result = inspection_engine.analyze_image_bytes(contents)
     else:
@@ -80,24 +76,26 @@ async def analyze_product_image(
         result = inspection_engine.analyze_file(match["filepath"])
 
     # Persist to SQLite
-    try:
-        rec = InspectionRecord(
-            id=f"INSP-{uuid.uuid4().hex[:8].upper()}",
-            sample_id=target_sample_id,
-            prediction=result.prediction,
-            confidence=result.confidence,
-            anomaly_score=result.anomaly_score,
-            defect_type=result.defect_type,
-            defect_count=result.defect_count,
-            max_defect_area_px=result.max_defect_area_px,
-            inference_time_ms=result.inference_time_ms,
-            image_path=saved_path,
-        )
-        db.add(rec)
-        db.commit()
-    except Exception:
-        pass
-
+    visitor = request.cookies.get("inspection_session") or token_urlsafe(32)
+    rec = InspectionRecord(
+        id=f"INSP-{uuid.uuid4().hex[:8].upper()}",
+        sample_id=target_sample_id,
+        prediction=result.prediction,
+        confidence=result.confidence,
+        anomaly_score=result.anomaly_score,
+        defect_type=result.defect_type,
+        defect_count=result.defect_count,
+        max_defect_area_px=result.max_defect_area_px,
+        inference_time_ms=result.inference_time_ms,
+        image_path=saved_path,
+    )
+    db.add(rec)
+    db.flush()
+    db.add(InspectionOwner(inspection_id=rec.id, visitor_hash=sha256(visitor.encode()).hexdigest()))
+    db.commit()
+    response.set_cookie("inspection_session", visitor, httponly=True, samesite="strict",
+                        secure=request.url.scheme == "https", path="/api/inspection")
+    response.headers["Cache-Control"] = "private, no-store"
     return result
 
 
@@ -110,11 +108,19 @@ def get_evaluation_metrics():
 
 @router.get("/results")
 def get_inspection_history(
+    request: Request,
+    response: Response,
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
-    query = db.query(InspectionRecord).order_by(InspectionRecord.created_at.desc())
+    response.headers["Cache-Control"] = "private, no-store"
+    visitor = request.cookies.get("inspection_session")
+    if not visitor:
+        return {"total": 0, "items": []}
+    query = (db.query(InspectionRecord).join(InspectionOwner)
+             .filter(InspectionOwner.visitor_hash == sha256(visitor.encode()).hexdigest())
+             .order_by(InspectionRecord.created_at.desc(), InspectionRecord.id.desc()))
     total = query.count()
     records = query.offset(offset).limit(limit).all()
 

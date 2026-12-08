@@ -13,6 +13,9 @@ async def simulation_websocket_endpoint(websocket: WebSocket, sim_id: str):
     sim = None
     if sim_id and sim_id != "default":
         sim = simulation_manager.get_simulation(sim_id)
+        if sim is None:
+            await websocket.close(code=1008)
+            return
     if not sim:
         # Fallback to existing active simulation, or create default
         if simulation_manager.simulations:

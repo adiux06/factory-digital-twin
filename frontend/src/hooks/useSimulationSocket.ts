@@ -11,6 +11,7 @@ export function useSimulationSocket(simId: string | null) {
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const connect = useCallback(() => {
+    if (!simId) return;
     if (wsRef.current) {
       wsRef.current.close();
     }
@@ -18,7 +19,7 @@ export function useSimulationSocket(simId: string | null) {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
     const host = isLocal ? `${window.location.hostname}:8000` : window.location.host;
-    const targetSimId = simId || 'default';
+    const targetSimId = simId;
     const wsUrl = `${protocol}//${host}/ws/simulations/${targetSimId}`;
 
     const ws = new WebSocket(wsUrl);
@@ -55,6 +56,7 @@ export function useSimulationSocket(simId: string | null) {
     };
 
     ws.onclose = () => {
+      if (ws !== wsRef.current) return;
       setIsConnected(false);
       reconnectTimeoutRef.current = setTimeout(() => {
         connect();
@@ -64,7 +66,8 @@ export function useSimulationSocket(simId: string | null) {
 
   useEffect(() => {
     let isCurrent = true;
-    const targetId = simId || 'default';
+    if (!simId) return;
+    const targetId = simId;
     api.getSimulation(targetId)
       .then((data) => {
         if (isCurrent && data) {
@@ -81,6 +84,7 @@ export function useSimulationSocket(simId: string | null) {
     connect();
     return () => {
       if (wsRef.current) {
+        wsRef.current.onclose = null;
         wsRef.current.close();
       }
       if (reconnectTimeoutRef.current) {
@@ -105,7 +109,9 @@ export function useSimulationSocket(simId: string | null) {
   const sendCommand = (action: string, value?: any) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ action, value }));
+      return true;
     }
+    return false;
   };
 
   return {

@@ -5,7 +5,7 @@ description = "FactoryTwin — Intelligent Factory Simulation and AI Inspection 
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.115.0",
+    "fastapi==0.115.14",
     "uvicorn[standard]>=0.30.0",
     "pydantic>=2.8.0",
     "sqlalchemy>=2.0.0",
@@ -20,7 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
-    "httpx>=0.27.0",
+    "httpx>=0.27,<0.29",
 ]
 
 [tool.pytest.ini_options]

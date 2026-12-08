@@ -18,6 +18,7 @@ class InspectionResult(BaseModel):
     prediction: str
     confidence: float
     anomaly_score: float
+    anomaly_threshold: float
     inference_time_ms: float
     defect_type: Optional[str] = None
     defect_count: int = 0
@@ -181,6 +182,7 @@ class VisionInspectionEngine:
             prediction=prediction,
             confidence=round(confidence, 3),
             anomaly_score=round(anomaly_score, 3),
+            anomaly_threshold=self.anomaly_threshold,
             inference_time_ms=round(inference_time_ms, 2),
             defect_type=defect_type,
             defect_count=defect_count,

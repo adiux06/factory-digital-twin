@@ -104,3 +104,10 @@ class BenchmarkRecord(Base):
     actual_collisions = Column(Integer, default=0)
     seed = Column(Integer, default=42)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class InspectionOwner(Base):
+    __tablename__ = "inspection_owners"
+
+    inspection_id = Column(String, ForeignKey("inspection_records.id"), primary_key=True)
+    visitor_hash = Column(String(64), nullable=False, index=True)

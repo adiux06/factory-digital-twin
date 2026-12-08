@@ -1,0 +1,35 @@
+name: Full-stack demo check
+on:
+  push:
+    branches: [deploy/full-stack-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the production image
+        run: docker build -t factory-demo .
+      - name: Start and verify the demo
+        run: |
+          docker run -d --name twin -p 8000:8000 factory-demo
+          trap 'docker logs twin' EXIT
+          curl --retry 30 --retry-all-errors --retry-delay 2 --fail http://localhost:8000/api/health
+          curl --fail http://localhost:8000/ | grep 'id="root"'
+          docker exec twin python -c "import asyncio, json, websockets; exec('async def check():\n async with websockets.connect(\"ws://localhost:8000/ws/simulations/default\") as ws:\n  assert json.loads(await ws.recv())[\"category\"] == \"simulation.state\"'); asyncio.run(check())"
+      - name: Exercise backend features
+        run: |
+          docker cp backend/tests twin:/srv/backend/tests
+          docker exec twin pip install pytest 'httpx>=0.27,<0.29'
+          docker exec -w /srv/backend twin python -m pytest -q tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run dashboard tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
